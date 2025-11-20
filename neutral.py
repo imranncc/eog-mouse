@@ -14,3 +14,9 @@ def calibrate(rows):
             raise ValueError("unstable neutral window")
         result.append(Axis(center=median(values)))
     return tuple(result)
+
+
+def recenter(rows, axes):
+    from dataclasses import replace
+    centers = calibrate(rows)
+    return tuple(replace(a, center=c.center) for a, c in zip(axes, centers, strict=True))

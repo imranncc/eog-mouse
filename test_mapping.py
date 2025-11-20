@@ -50,3 +50,17 @@ class Cases(unittest.TestCase):
         for p in [(9,0), (False,0), (1,)]:
             with self.assertRaises(ValueError):
                 Display(9,1).move(p,(0,0))
+
+    def test_independent_zero(self):
+            from neutral import calibrate
+            from pointer import Display
+            axes = calibrate([(1, -2), (1.1, -2), (1, -2.1)])
+            self.assertEqual(Display().move((7, 7), (1, -2), axes), (7, 7))
+            for rows in [[], [(0, 0)] * 2 + [(1, 0)], [(0,)] * 3, [(0, 5)] * 3]:
+                with self.assertRaises(ValueError):
+                    calibrate(rows)
+    def test_recenter(self):
+        from mapping import Axis
+        from neutral import recenter
+        x, y = recenter([(1,-1)]*3, (Axis(polarity=1, gain=2), Axis(dead=.25)))
+        self.assertEqual((x.step(2),y.step(-.6)), (2,-2))
