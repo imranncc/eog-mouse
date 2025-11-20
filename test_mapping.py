@@ -28,3 +28,25 @@ class Cases(unittest.TestCase):
             for value in [None, True, float("inf"), float("nan")]:
                 with self.assertRaises(ValueError):
                     x.condition(value)
+
+    def test_edges_and_reversal(self):
+        from pointer import Display
+        d = Display(10, 7)
+        p = d.move((4, 3), (8, -9))
+        self.assertEqual(p, (0, 6))
+        self.assertEqual(d.move(p, (-1, 1)), (5, 1))
+        self.assertEqual(d.move(p, (-.8, .8), legacy=True), p)
+        with self.assertRaises(ValueError):
+            d.move(p, (1, None))
+        self.assertEqual(p, (0, 6))
+        with self.assertRaises(ValueError):
+            Display(0, 100)
+
+    def test_narrow(self):
+        from pointer import Display, Axis
+        axes = Axis(polarity=1), Axis(gain=2)
+        self.assertEqual(Display(1,9).move((0,5),(1,1),axes), (0,3))
+        self.assertEqual(Display(9,1).move((0,0),(1,1),axes), (5,0))
+        for p in [(9,0), (False,0), (1,)]:
+            with self.assertRaises(ValueError):
+                Display(9,1).move(p,(0,0))
