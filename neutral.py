@@ -10,5 +10,7 @@ def calibrate(rows):
     for values in (xs, ys):
         for v in values:
             Axis().condition(v)
+        if max(values) - min(values) > .25 or any(abs(v) > 4 for v in values):
+            raise ValueError("unstable neutral window")
         result.append(Axis(center=median(values)))
     return tuple(result)
