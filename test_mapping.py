@@ -41,3 +41,12 @@ class Cases(unittest.TestCase):
         self.assertEqual(p, (0, 6))
         with self.assertRaises(ValueError):
             Display(0, 100)
+
+    def test_narrow(self):
+        from pointer import Display, Axis
+        axes = Axis(polarity=1), Axis(gain=2)
+        self.assertEqual(Display(1,9).move((0,5),(1,1),axes), (0,3))
+        self.assertEqual(Display(9,1).move((0,0),(1,1),axes), (5,0))
+        for p in [(9,0), (False,0), (1,)]:
+            with self.assertRaises(ValueError):
+                Display(9,1).move(p,(0,0))
