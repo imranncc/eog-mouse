@@ -15,3 +15,16 @@ class Cases(unittest.TestCase):
     def test_condition_domain(self):
         from mapping import Axis
         self.assertEqual([Axis().condition(v) for v in (-5,-.51,-.5,.5,.51,5)], [-4,-.51,0,0,.51,4])
+
+    def test_boundaries(self):
+            from mapping import Axis
+            x = Axis()
+            self.assertEqual([x.condition(v) for v in [-9, -.5, .5, 9]], [-4, 0, 0, 4])
+            self.assertEqual(x.step(.8), -4)
+            self.assertEqual(Axis(polarity=1, gain=3).step(-.8), -2)
+            for change in [dict(dead=4), dict(polarity=0), dict(gain=float("nan")), dict(center=True)]:
+                with self.assertRaises(ValueError):
+                    Axis(**change)
+            for value in [None, True, float("inf"), float("nan")]:
+                with self.assertRaises(ValueError):
+                    x.condition(value)

@@ -23,5 +23,10 @@ class Axis:
         v = raw - self.center
         return 0 if abs(v) <= self.dead else max(-self.limit, min(self.limit, v))
 
+    def step(self, raw, *, legacy=False):
+        v = self.condition(raw)
+        return int((int(v) if legacy else v) * self.gain * self.polarity)
+
+
 def legacy_pair(ai0, ai1):
-    return tuple(-5 * int(Axis().condition(v)) for v in (ai0, ai1))
+    return Axis().step(ai0, legacy=True), Axis().step(ai1, legacy=True)
