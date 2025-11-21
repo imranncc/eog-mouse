@@ -8,3 +8,29 @@ class Cases(unittest.TestCase):
         self.assertEqual(list(samples(["ms,ai0,ai1","12,-1,2"])),[(12,-1,2)])
         with self.assertRaisesRegex(ValueError, "expected"):
             list(samples(["ms,ai1,ai0","12,-1,2"]))
+
+    def test_trace_contract(self):
+            from io import StringIO
+            from traceio import samples
+            header = "ms,ai0,ai1\n"
+            self.assertEqual(list(samples(StringIO(header + "1,2,-3"))), [(1, 2, -3)])
+            for data in ["", "ms,ai1,ai0\n1,0,1", header, header+"9,nan,1", header+"0,0,0\n0,0,0", header+"1,1", header+"-1,0,0"]:
+                with self.assertRaises(ValueError):
+                    list(samples(StringIO(data)))
+            with self.assertRaisesRegex(ValueError, "row 3"):
+                list(samples(StringIO(header+"0,0,0\n1,0,inf")))
+
+    def test_stream_limit(self):
+            from traceio import samples
+            def lines():
+                yield "ms,ai0,ai1\n"
+                for i in range(10001):
+                    yield f"{i},1,1\n"
+            it = samples(lines())
+            for i in range(10000):
+                self.assertEqual(next(it).ms,i)
+            with self.assertRaisesRegex(ValueError, "row 10002"):
+                next(it)
+            self.assertEqual(next(samples(["ms,ai0,ai1","86400000,0,0"])).ms,86400000)
+            with self.assertRaises(ValueError):
+                next(samples(["ms,ai0,ai1","86400001,0,0"]))

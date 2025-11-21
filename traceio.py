@@ -20,6 +20,8 @@ def samples(stream):
             if not stamp.isascii() or not stamp.isdecimal():
                 raise ValueError("use integer milliseconds")
             ms = int(stamp)
+            if not last < ms <= 86400000 or i > 10001:
+                raise ValueError("check order, duration and row limit")
             x, y = float(a), float(b)
             Axis().condition(x)
             Axis().condition(y)
