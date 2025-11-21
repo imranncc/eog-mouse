@@ -9,3 +9,13 @@ class Cases(unittest.TestCase):
             d = Detector()
             self.assertEqual([d.feed(i, v) for i, v in enumerate(trace)][-1], expect)
             self.assertLessEqual(len(d.window), 15)
+
+    def test_detector_atomic(self):
+        from events import Detector
+        d = Detector()
+        d.feed(10,0)
+        d.feed(20,1)
+        for args in [(5,0),(20,0),(21,float("nan"))]:
+            with self.assertRaises(ValueError):
+                d.feed(*args)
+        self.assertTrue(d.feed(21,0))
