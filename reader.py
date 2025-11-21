@@ -20,4 +20,5 @@ def acquire(open_pair, clock_ms, keys):
             yield Sample(now, x, y)
             previous = now
     with closing(open_pair(CHANNELS)) as device:
-        yield capture(read(device), keys)
+        with closing(capture(read(device), keys)) as session:
+            yield session

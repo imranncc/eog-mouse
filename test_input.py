@@ -77,3 +77,14 @@ class Cases(unittest.TestCase):
             self.assertEqual(list(rows), [])
         dev.read.assert_not_called()
         dev.close.assert_called_once_with()
+
+    def test_expired(self):
+        from reader import acquire
+        from unittest.mock import Mock
+        d = Mock()
+        d.read.return_value = (1,2)
+        with acquire(lambda _:d, lambda:0, [{"s"},set()]) as it:
+            self.assertEqual(next(it), (0,1,2))
+        self.assertEqual(list(it), [])
+        d.read.assert_called_once()
+        d.close.assert_called_once_with()
