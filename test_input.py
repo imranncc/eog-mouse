@@ -34,3 +34,13 @@ class Cases(unittest.TestCase):
             self.assertEqual(next(samples(["ms,ai0,ai1","86400000,0,0"])).ms,86400000)
             with self.assertRaises(ValueError):
                 next(samples(["ms,ai0,ai1","86400001,0,0"]))
+
+    def test_stops(self):
+        from controls import capture
+        for stop in ("esc", "e"):
+            for start in ("s", "space"):
+                it = iter([1, 2])
+                self.assertEqual(list(capture(it, [set(), {start}, {stop}, set()])), [1])
+                self.assertEqual(next(it), 2)
+                self.assertEqual(list(capture(iter([1]), [{start, stop}])), [])
+        self.assertEqual(list(capture(iter([]), [{"s"}])), [])
