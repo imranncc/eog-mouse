@@ -8,6 +8,11 @@ class Detector:
         self.last = None
 
     def feed(self, ms, value):
+        if type(ms) is not int or ms < 0 or ms <= getattr(self, "time", -1):
+            raise ValueError("event time must increase")
+        if type(value) not in (int, float) or not -1e6 <= value <= 1e6:
+            raise ValueError("invalid detector value")
+        self.time = ms
         w = self.window
         w.append(value)
         returned = abs(w[-1] - w[0]) < .1
