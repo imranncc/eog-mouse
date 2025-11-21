@@ -34,3 +34,57 @@ class Cases(unittest.TestCase):
             self.assertEqual(next(samples(["ms,ai0,ai1","86400000,0,0"])).ms,86400000)
             with self.assertRaises(ValueError):
                 next(samples(["ms,ai0,ai1","86400001,0,0"]))
+
+    def test_stops(self):
+        from controls import capture
+        for stop in ("esc", "e"):
+            for start in ("s", "space"):
+                it = iter([1, 2])
+                self.assertEqual(list(capture(it, [set(), {start}, {stop}, set()])), [1])
+                self.assertEqual(next(it), 2)
+                self.assertEqual(list(capture(iter([1]), [{start, stop}])), [])
+        self.assertEqual(list(capture(iter([]), [{"s"}])), [])
+
+    def test_key_contract(self):
+        from controls import capture
+        for key in ["S"," ","Space"]:
+            self.assertEqual(list(capture(iter([2,3]), [{key},{"ESC","S"}])), [2])
+        for bad in ["s",{"q"},{1}]:
+            source=iter([1])
+            with self.assertRaises(ValueError):
+                list(capture(source,[bad]))
+            self.assertEqual(next(source),1)
+
+    def test_reader_cleanup(self):
+        from unittest.mock import Mock
+        from reader import acquire
+        for values, error in [([(1,2), OSError()], OSError), ([(1,2),(3,)], ValueError), ([(1,2),(3,4)], ValueError)]:
+            dev = Mock()
+            dev.read.side_effect = values
+            factory = Mock(return_value=dev)
+            with self.assertRaises(error):
+                with acquire(factory, lambda: 10, [{"s"},set()]) as rows:
+                    self.assertEqual(next(rows), (10,1,2))
+                    next(rows)
+            factory.assert_called_once_with(("Dev1/ai0","Dev1/ai1"))
+            dev.close.assert_called_once_with()
+
+    def test_idle_stop(self):
+        from unittest.mock import Mock
+        from reader import acquire
+        dev = Mock()
+        with acquire(lambda names: dev, lambda: 1, [set(), {"esc"}]) as rows:
+            self.assertEqual(list(rows), [])
+        dev.read.assert_not_called()
+        dev.close.assert_called_once_with()
+
+    def test_expired(self):
+        from reader import acquire
+        from unittest.mock import Mock
+        d = Mock()
+        d.read.return_value = (1,2)
+        with acquire(lambda _:d, lambda:0, [{"s"},set()]) as it:
+            self.assertEqual(next(it), (0,1,2))
+        self.assertEqual(list(it), [])
+        d.read.assert_called_once()
+        d.close.assert_called_once_with()
