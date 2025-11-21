@@ -54,3 +54,26 @@ class Cases(unittest.TestCase):
             with self.assertRaises(ValueError):
                 list(capture(source,[bad]))
             self.assertEqual(next(source),1)
+
+    def test_reader_cleanup(self):
+        from unittest.mock import Mock
+        from reader import acquire
+        for values, error in [([(1,2), OSError()], OSError), ([(1,2),(3,)], ValueError), ([(1,2),(3,4)], ValueError)]:
+            dev = Mock()
+            dev.read.side_effect = values
+            factory = Mock(return_value=dev)
+            with self.assertRaises(error):
+                with acquire(factory, lambda: 10, [{"s"},set()]) as rows:
+                    self.assertEqual(next(rows), (10,1,2))
+                    next(rows)
+            factory.assert_called_once_with(("Dev1/ai0","Dev1/ai1"))
+            dev.close.assert_called_once_with()
+
+    def test_idle_stop(self):
+        from unittest.mock import Mock
+        from reader import acquire
+        dev = Mock()
+        with acquire(lambda names: dev, lambda: 1, [set(), {"esc"}]) as rows:
+            self.assertEqual(list(rows), [])
+        dev.read.assert_not_called()
+        dev.close.assert_called_once_with()
