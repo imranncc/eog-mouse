@@ -44,3 +44,13 @@ class Cases(unittest.TestCase):
                 self.assertEqual(next(it), 2)
                 self.assertEqual(list(capture(iter([1]), [{start, stop}])), [])
         self.assertEqual(list(capture(iter([]), [{"s"}])), [])
+
+    def test_key_contract(self):
+        from controls import capture
+        for key in ["S"," ","Space"]:
+            self.assertEqual(list(capture(iter([2,3]), [{key},{"ESC","S"}])), [2])
+        for bad in ["s",{"q"},{1}]:
+            source=iter([1])
+            with self.assertRaises(ValueError):
+                list(capture(source,[bad]))
+            self.assertEqual(next(source),1)
