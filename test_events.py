@@ -19,3 +19,8 @@ class Cases(unittest.TestCase):
             with self.assertRaises(ValueError):
                 d.feed(*args)
         self.assertTrue(d.feed(21,0))
+
+    def test_consume(self):
+        from events import Detector
+        d = Detector()
+        self.assertEqual([d.feed(i,v) for i,v in [(0,0),(50,1),(100,0),(401,0)]],[False,False,True,False])

@@ -16,4 +16,8 @@ class Detector:
         w = self.window
         w.append(value)
         returned = abs(w[-1] - w[0]) < .1
-        return len(w) >= 3 and max(w) - min(w) > .5 and returned
+        if len(w) < 3 or max(w) - min(w) <= .5 or not returned:
+            return False
+        w.clear()
+        w.append(value)
+        return True
