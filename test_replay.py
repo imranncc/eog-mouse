@@ -20,3 +20,10 @@ class Cases(unittest.TestCase):
     def test_y_only(self):
         from replay import replay
         self.assertFalse(any(f.event for f in replay([(0,0,0),(5,0,4),(10,0,0)])))
+
+    def test_gap(self):
+        from replay import replay
+        for gap in (250,251):
+            f = list(replay([(0,0,0),(10,2,0),(10+gap,0,0)]))[-1]
+            self.assertEqual(f.event,gap==250)
+            self.assertEqual(f.point,(150,90))

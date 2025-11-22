@@ -24,6 +24,8 @@ def replay(rows, axes=(Axis(), Axis()), display=Display()):
         volts = axes[0].condition(a), axes[1].condition(b)
         x = display.move(x, (a, b), axes)
         old = display.move(old, (a, b), axes, legacy=True)
+        if previous is not None and ms - previous > 250:
+            detector.window.clear()
         event = detector.feed(ms, volts[0])
         yield Frame(ms, 0 if previous is None else ms - previous, (a, b), volts, x, old, event)
         previous = ms
