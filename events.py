@@ -20,4 +20,7 @@ class Detector:
             return False
         w.clear()
         w.append(value)
+        if self.last is not None and ms - self.last <= 300:
+            return False
+        self.last = ms
         return True
