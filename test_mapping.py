@@ -64,3 +64,9 @@ class Cases(unittest.TestCase):
         from neutral import recenter
         x, y = recenter([(1,-1)]*3, (Axis(polarity=1, gain=2), Axis(dead=.25)))
         self.assertEqual((x.step(2),y.step(-.6)), (2,-2))
+
+    def test_cadence(self):
+        from cadence import plateau
+        self.assertEqual([plateau(n) for n in (10,20,100)],[(110,90),(60,90),(0,90)])
+        with self.assertRaises(ValueError):
+            plateau(0)
