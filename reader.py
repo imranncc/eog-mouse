@@ -37,6 +37,18 @@ def acquire(open_pair, clock_ms, keys, *, cancelled=lambda: False, timeout_ms=No
             Axis().condition(y)
             yield Sample(now, x, y)
             previous = now
-    with closing(open_pair(CHANNELS)) as device:
+    device = open_pair(CHANNELS)
+    try:
         with closing(capture(read(device), keys)) as session:
             yield session
+    except Exception as cause:
+        try:
+            device.close()
+        except Exception as cleanup:
+            raise ExceptionGroup("acquisition and close failed", [cause, cleanup]) from None
+        raise
+    except BaseException:
+        device.close()
+        raise
+    else:
+        device.close()

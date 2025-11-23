@@ -28,3 +28,15 @@ class Cases(unittest.TestCase):
                     self.assertEqual(next(rows), (end,1,2))
             d.read.assert_called_once_with(timeout_ms=20)
             d.close.assert_called_once()
+
+    def test_dual_failure(self):
+        from reader import acquire
+        from unittest.mock import Mock
+        d=Mock()
+        d.read.side_effect=TimeoutError("timeout")
+        d.close.side_effect=OSError("close")
+        with self.assertRaises(ExceptionGroup) as pair:
+            with acquire(lambda _:d, lambda:0, [{"s"}]) as rows:
+                next(rows)
+        self.assertEqual([str(e) for e in pair.exception.exceptions], ["timeout","close"])
+        d.close.assert_called_once()
