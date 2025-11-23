@@ -27,3 +27,8 @@ class Cases(unittest.TestCase):
             f = list(replay([(0,0,0),(10,2,0),(10+gap,0,0)]))[-1]
             self.assertEqual(f.event,gap==250)
             self.assertEqual(f.point,(150,90))
+
+    def test_gap_inside_cooldown(self):
+        from replay import replay
+        rows = [(0,0,0),(1,1,0),(2,0,0),(253,0,0),(254,1,0),(255,0,0)]
+        self.assertEqual([f.ms for f in replay(rows) if f.event], [2])
