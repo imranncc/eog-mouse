@@ -24,3 +24,7 @@ class Detector:
             return False
         self.last = ms
         return True
+
+    def interrupt(self):
+        """Forget a partial excursion without forgetting accepted time."""
+        self.window.clear()
