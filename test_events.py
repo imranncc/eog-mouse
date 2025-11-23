@@ -31,3 +31,8 @@ class Cases(unittest.TestCase):
                 d = Detector()
                 flags = [d.feed(t, v) for t, v in [(0,0),(1,1),(2,0),(4,-1),(2+interval,0),(900,0)]]
                 self.assertEqual(flags, [False, False, True, False, interval > 300, False])
+
+    def test_one_peak_can_linger(self):
+        from compare import compare, load
+        self.assertEqual(compare(load("examples/echo.csv")), ([100,401],[100]))
+        self.assertEqual(compare([(0,0,0),(1,0,2),(2,0,0)]), ([],[]))
