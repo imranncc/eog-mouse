@@ -13,3 +13,18 @@ class Cases(unittest.TestCase):
                 self.assertEqual(list(rows), [])
             self.assertEqual(d.read.call_count, calls)
             d.close.assert_called_once()
+
+    def test_deadline(self):
+        from unittest.mock import Mock
+        from reader import acquire
+        for end in (19,20,21):
+            d=Mock()
+            d.read.return_value=(1,2)
+            with acquire(lambda _:d, iter([0,end]).__next__, [{"s"}], timeout_ms=20) as rows:
+                if end>20:
+                    with self.assertRaises(TimeoutError):
+                        next(rows)
+                else:
+                    self.assertEqual(next(rows), (end,1,2))
+            d.read.assert_called_once_with(timeout_ms=20)
+            d.close.assert_called_once()
