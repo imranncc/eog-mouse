@@ -7,11 +7,16 @@ CHANNELS = ("Dev1/ai0", "Dev1/ai1")
 
 
 @contextmanager
-def acquire(open_pair, clock_ms, keys):
+def acquire(open_pair, clock_ms, keys, *, cancelled=lambda: False):
     def read(device):
         previous = -1
         while True:
-            x, y = device.read()
+            if cancelled():
+                return
+            pair = device.read()
+            if cancelled():
+                return
+            x, y = pair
             now = clock_ms()
             if type(now) is not int or now <= previous:
                 raise ValueError("clock must advance")
