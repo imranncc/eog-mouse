@@ -6,6 +6,8 @@ import json
 from pathlib import Path
 from traceio import samples
 from replay import replay
+from neutral import calibrate
+from mapping import Axis
 
 
 def load(path):
@@ -25,9 +27,12 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("trace")
     cli.add_argument("--frames", action="store_true")
+    cli.add_argument("--neutral", help="CSV with 3 to 50 stable pairs")
     args = cli.parse_args()
     try:
-        frames = list(replay(load(args.trace)))
+        axes = calibrate([r[1:] for r in load(args.neutral)]) if args.neutral else (Axis(), Axis())
+        frames = list(replay(load(args.trace), axes))
     except (OSError, ValueError, csv.Error) as error:
         cli.error(str(error))
-    print(json.dumps([f._asdict() for f in frames] if args.frames else summary(frames)))
+    result = [f._asdict() for f in frames] if args.frames else summary(frames)
+    print(json.dumps(result))
