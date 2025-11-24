@@ -11,3 +11,14 @@ def inspect_frames(frames, axes=(Axis(), Axis())):
                 report["clipped"][i].append(row.ms)
         report["different"] += row.point != row.legacy
     return report
+
+
+def blocked(frames, start, axes=(Axis(), Axis())):
+    """Yield the axes where the screen consumed a requested pixel step."""
+    previous = start
+    for f in frames:
+        lost = tuple(previous[i] + axis.step(f.raw[i]) - f.point[i]
+                     for i, axis in enumerate(axes))
+        if any(lost):
+            yield f.ms, lost
+        previous = f.point
