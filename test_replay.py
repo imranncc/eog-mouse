@@ -32,3 +32,11 @@ class Cases(unittest.TestCase):
         from replay import replay
         rows = [(0,0,0),(1,1,0),(2,0,0),(253,0,0),(254,1,0),(255,0,0)]
         self.assertEqual([f.ms for f in replay(rows) if f.event], [2])
+
+    def test_initial_position(self):
+        from replay import replay
+        from pointer import Display
+        f=next(replay([(1,-1,1)],display=Display(100,40),start=(98,1)))
+        self.assertEqual((f.point,f.legacy),((99,0),(99,0)))
+        with self.assertRaises(ValueError):
+            next(replay([(1,0,0)],start=(-1,0)))
