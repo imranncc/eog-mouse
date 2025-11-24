@@ -40,3 +40,21 @@ class Cases(unittest.TestCase):
         self.assertEqual((f.point,f.legacy),((99,0),(99,0)))
         with self.assertRaises(ValueError):
             next(replay([(1,0,0)],start=(-1,0)))
+
+    def test_example(self):
+            from run import load, summary, replay
+            rows = list(replay(load("examples/loop.csv")))
+            self.assertEqual(summary(rows)["candidates"], [150,500,1000])
+            self.assertEqual(rows[2].point, (156,94))
+            self.assertEqual(rows[12].volts, (-4,2.3))
+            self.assertEqual(rows[-1].elapsed, 400)
+
+    def test_no_partial_output(self):
+            import tempfile, subprocess, sys
+            from pathlib import Path
+            with tempfile.TemporaryDirectory() as folder:
+                f = Path(folder)/"bad.csv"
+                for data in ["ms,ai0,ai1\n0,0,0\n1,inf,0", "0"*524289]:
+                    f.write_text(data)
+                    p = subprocess.run([sys.executable,"-B","run.py",str(f)],capture_output=True)
+                    self.assertEqual((p.returncode,p.stdout),(2,b""))
