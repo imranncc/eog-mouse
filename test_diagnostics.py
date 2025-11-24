@@ -16,3 +16,9 @@ class Cases(unittest.TestCase):
         frames=list(replay([(1,9,0),(2,1,1)],start=start))
         self.assertEqual(inspect_frames(frames)["clipped"],[[1],[]])
         self.assertEqual(list(blocked(frames,start)),[(2,(-3,-3))])
+
+    def test_convergence(self):
+        from diagnose import separation
+        from replay import replay
+        self.assertEqual(separation(replay([(0,.8,0),(1,-.8,0)])), {"first_ms":0,"peak_pixels":[4,0]})
+        self.assertIsNone(separation(replay([(0,2,2)]))["first_ms"])

@@ -22,3 +22,13 @@ def blocked(frames, start, axes=(Axis(), Axis())):
         if any(lost):
             yield f.ms, lost
         previous = f.point
+
+
+def separation(frames):
+    first = None
+    peak = [0, 0]
+    for f in frames:
+        if f.point != f.legacy and first is None:
+            first = f.ms
+        peak = [max(p, abs(a-b)) for p, a, b in zip(peak, f.point, f.legacy)]
+    return {"first_ms": first, "peak_pixels": peak}
