@@ -24,9 +24,10 @@ def summary(frames):
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("trace")
+    cli.add_argument("--frames", action="store_true")
     args = cli.parse_args()
     try:
         frames = list(replay(load(args.trace)))
     except (OSError, ValueError, csv.Error) as error:
         cli.error(str(error))
-    print(json.dumps(summary(frames)))
+    print(json.dumps([f._asdict() for f in frames] if args.frames else summary(frames)))
