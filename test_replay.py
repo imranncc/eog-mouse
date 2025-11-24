@@ -58,3 +58,10 @@ class Cases(unittest.TestCase):
                     f.write_text(data)
                     p = subprocess.run([sys.executable,"-B","run.py",str(f)],capture_output=True)
                     self.assertEqual((p.returncode,p.stdout),(2,b""))
+
+    def test_rest(self):
+            import subprocess, sys, json
+            cmd = [sys.executable,"-B","run.py","examples/rest.csv","--neutral"]
+            p = subprocess.run(cmd+["examples/rest.csv"], capture_output=True)
+            self.assertEqual(json.loads(p.stdout)["final"], [160,90])
+            self.assertEqual(subprocess.run(cmd+["examples/loop.csv"],capture_output=True).returncode,2)
