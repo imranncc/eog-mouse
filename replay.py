@@ -14,8 +14,8 @@ class Frame(NamedTuple):
     event: bool
 
 
-def replay(rows, axes=(Axis(), Axis()), display=Display()):
-    x = old = (display.width // 2, display.height // 2)
+def replay(rows, axes=(Axis(), Axis()), display=Display(), *, start=None):
+    x = old = (display.width // 2, display.height // 2) if start is None else start
     previous = None
     detector = Detector()
     for ms, a, b in rows:
