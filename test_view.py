@@ -12,3 +12,10 @@ class Cases(unittest.TestCase):
             self.assertEqual(frames[2]["legacy"], [160,90])
             self.assertIn("default-src 'none'", page)
             self.assertNotIn("https:", page)
+
+    def test_playback_data(self):
+        from render import render
+        from run import load,replay
+        frames=list(replay(load("examples/loop.csv")))
+        self.assertEqual(sum(f.elapsed for f in frames),1500)
+        self.assertIn("clearTimeout(timer)",render())
