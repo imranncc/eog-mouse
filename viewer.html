@@ -12,6 +12,8 @@
 <svg viewBox="0 0 360 175" role="img" aria-label="Raw X and Y voltage by time. Shaded interval is the dead zone"><rect x="30" y="78" width="320" height="11" fill="#394956"/><path stroke="#486073" d="M30 40H350M30 128H350" stroke-dasharray="3 3"/><g font-size="10" fill="#a9bece"><text y="43">+4</text><text y="87">0</text><text y="131">−4</text><text x="30" y="172">0</text><text x="313" y="172">1500</text></g><g fill="none" stroke-width="2"><path id="ai0" stroke="#72edc1"/><path id="ai1" stroke="#a8b1ff"/><path id="tick" stroke="#fff" stroke-width="1.2"/></g></svg>
 <div class="legend"><b>ai0 / X</b><span style="color:#b5baff">ai1 / Y</span><span>±0.5 V dead zone</span></div>
 <output id="values"></output><div id="note" role="status"></div></section></div>
+<section class="controls"><div class="line"><h2>What changed this step?</h2><output id="delta"></output></div>
+<div class="line"><span class="mono" id="pulse"></span><output id="elapsed"></output></div></section>
 <section class="controls"><div class="line"><h2>Scrub the trace</h2><output id="time"></output></div><input id="frame" type="range" min="0" max="23" value="2" aria-label="Sample">
 <nav><button id="play">Play</button><button data-i="2">0.8 V</button><button data-i="10">Return</button><button data-i="12">Clipping</button><button data-i="23">Gap</button><button data-i="0">Reset</button></nav></section><p><small>S or Space starts. E or Esc stops. Playback slows time by 5×. Dashed limits show ±4 V. A candidate marks a return in X and never triggers a click.</small></p></main>
 <script>
@@ -27,6 +29,11 @@ function show(i){
  $('tick').setAttribute('d','M'+tx(r)+' 4v155');
  $('positions').textContent='● '+r.point.join(', ')+' px   /   ○ '+r.legacy.join(', ')+' px';
  $('values').textContent='Raw '+r.raw.join(' / ')+' V · Used '+r.volts.join(' / ')+' V';
+ const before=rows[Math.max(0,i-1)];
+ const delta=k=>r[k].map((n,j)=>n-before[k][j]).join(', ');
+ $('delta').textContent='● '+delta('point')+' px   /   ○ '+delta('legacy')+' px';
+ $('elapsed').textContent='Interval '+r.elapsed+' ms';
+ $('pulse').textContent='Candidates so far   '+rows.slice(0,i+1).filter(a=>a.event).length;
  $('time').textContent=(i+1)+' / '+rows.length+'   ·   '+r.ms+' ms';
  $('note').textContent=r.elapsed>250?'400 ms gap. The event window resets.':r.event?'Return candidate. No click.':i===2?'Scaling first moves 4 px left and 4 px down. Truncating first loses both changes.':r.raw.some(x=>Math.abs(x)>4)?'Input clipped to the 4 V limit.':i===5?'The return falls inside the 300 ms cooldown.':r.volts.every(v=>v===0)?'Both channels are quiet. Hold position.':'One step per sample. Screen Y increases downward.';
 }
