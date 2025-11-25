@@ -20,3 +20,10 @@ class Cases(unittest.TestCase):
         cmd=[sys.executable,"-B","run.py","examples/loop.csv","--frames","--x"]
         self.assertEqual(json.loads(subprocess.check_output(cmd+["1","10","4",".5"]))[2]["point"], [168,94])
         self.assertEqual(subprocess.run(cmd+["1","nan","4",".1"],capture_output=True).returncode,2)
+
+    def test_small_display(self):
+        import sys, subprocess, json
+        cmd=[sys.executable,"-B","run.py","examples/loop.csv","--diagnose","--display","9","9","--start"]
+        d=json.loads(subprocess.check_output(cmd+["0","8"]))
+        self.assertEqual(d["diagnostics"]["blocked"][0], [100,[-4,4]])
+        self.assertEqual(subprocess.run(cmd+["9","0"],capture_output=True).returncode,2)
