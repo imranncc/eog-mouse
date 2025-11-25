@@ -32,3 +32,10 @@ class Cases(unittest.TestCase):
         page=render()
         self.assertIn("if(document.hidden)pause()",page)
         self.assertIn("'pagehide',pause",page)
+
+    def test_prefix_metrics(self):
+        from run import replay,load
+        from render import render
+        frames=list(replay(load("examples/loop.csv")))
+        self.assertEqual([sum(x.event for x in frames[:i]) for i in (24,11,3)], [3,2,0])
+        self.assertIn('id="delta"',render())
