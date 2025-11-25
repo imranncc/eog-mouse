@@ -8,6 +8,7 @@ from traceio import samples
 from replay import replay
 from neutral import calibrate
 from mapping import Axis
+from diagnose import inspect_frames, blocked, separation
 
 
 def load(path):
@@ -28,11 +29,17 @@ if __name__ == "__main__":
     cli.add_argument("trace")
     cli.add_argument("--frames", action="store_true")
     cli.add_argument("--neutral", help="CSV with 3 to 50 stable pairs")
+    cli.add_argument("--diagnose", action="store_true")
     args = cli.parse_args()
+    if args.frames and args.diagnose:
+        cli.error("choose one output format")
     try:
         axes = calibrate([r[1:] for r in load(args.neutral)]) if args.neutral else (Axis(), Axis())
         frames = list(replay(load(args.trace), axes))
     except (OSError, ValueError, csv.Error) as error:
         cli.error(str(error))
     result = [f._asdict() for f in frames] if args.frames else summary(frames)
+    if args.diagnose:
+        result["diagnostics"] = inspect_frames(frames, axes)
+        result["diagnostics"].update(separation(frames), blocked=list(blocked(frames, (160,90), axes)))
     print(json.dumps(result))
