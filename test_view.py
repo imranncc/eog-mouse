@@ -26,3 +26,9 @@ class Cases(unittest.TestCase):
         self.assertIn("event.repeat",page)
         self.assertIn("event.target.tagName",page)
         self.assertIn("key==='escape'",page)
+
+    def test_lifecycle(self):
+        from render import render
+        page=render()
+        self.assertIn("if(document.hidden)pause()",page)
+        self.assertIn("'pagehide',pause",page)
