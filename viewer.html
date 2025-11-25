@@ -44,6 +44,8 @@ document.addEventListener('keydown',event=>{
  if(key===' '&&event.target.tagName==='BUTTON')return;
  if(key===' '||key==='s'){event.preventDefault();if(!timer)play.click()}
 });
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+window.addEventListener('pagehide',pause);
 show(2);
 </script></html>
 
