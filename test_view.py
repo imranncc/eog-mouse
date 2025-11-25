@@ -19,3 +19,10 @@ class Cases(unittest.TestCase):
         frames=list(replay(load("examples/loop.csv")))
         self.assertEqual(sum(f.elapsed for f in frames),1500)
         self.assertIn("clearTimeout(timer)",render())
+
+    def test_scoped_keys(self):
+        from render import render
+        page=render()
+        self.assertIn("event.repeat",page)
+        self.assertIn("event.target.tagName",page)
+        self.assertIn("key==='escape'",page)

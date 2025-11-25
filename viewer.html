@@ -13,7 +13,7 @@
 <div class="legend"><b>ai0 / X</b><span style="color:#b5baff">ai1 / Y</span><span>±0.5 V dead zone</span></div>
 <output id="values"></output><div id="note" role="status"></div></section></div>
 <section class="controls"><div class="line"><h2>Scrub the trace</h2><output id="time"></output></div><input id="frame" type="range" min="0" max="23" value="2" aria-label="Sample">
-<nav><button id="play">Play</button><button data-i="2">0.8 V</button><button data-i="10">Return</button><button data-i="12">Clipping</button><button data-i="23">Gap</button><button data-i="0">Reset</button></nav></section><p><small>Playback slows time by 5×. Dashed limits show ±4 V. A candidate marks a return in X and never triggers a click.</small></p></main>
+<nav><button id="play">Play</button><button data-i="2">0.8 V</button><button data-i="10">Return</button><button data-i="12">Clipping</button><button data-i="23">Gap</button><button data-i="0">Reset</button></nav></section><p><small>S or Space starts. E or Esc stops. Playback slows time by 5×. Dashed limits show ±4 V. A candidate marks a return in X and never triggers a click.</small></p></main>
 <script>
 const rows=__ROWS__, $=id=>document.getElementById(id), range=$('frame'), play=$('play');
 const tx=r=>30+320*r.ms/1500;
@@ -36,6 +36,14 @@ function advance(){let i=+range.value;if(i===rows.length-1){pause();return} time
 play.onclick=()=>{if(timer){pause();return}if(+range.value===rows.length-1)show(0);play.textContent='Pause';advance()};
 range.oninput=()=>{pause();show(+range.value)};
 document.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{pause();show(+b.dataset.i)});
+
+document.addEventListener('keydown',event=>{
+ const key=event.key.toLowerCase();
+ if(event.ctrlKey||event.metaKey||event.altKey||event.repeat)return;
+ if(key==='escape'||key==='e'){event.preventDefault();pause();return}
+ if(key===' '&&event.target.tagName==='BUTTON')return;
+ if(key===' '||key==='s'){event.preventDefault();if(!timer)play.click()}
+});
 show(2);
 </script></html>
 
