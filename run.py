@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 from traceio import samples
 from replay import replay
-from neutral import calibrate
+from neutral import recenter
 from mapping import Axis
 from diagnose import inspect_frames, blocked, separation
 
@@ -30,11 +30,16 @@ if __name__ == "__main__":
     cli.add_argument("--frames", action="store_true")
     cli.add_argument("--neutral", help="CSV with 3 to 50 stable pairs")
     cli.add_argument("--diagnose", action="store_true")
+    for name in ("x","y"):
+        cli.add_argument("--"+name, nargs=4, type=float, metavar=("SIGN","GAIN","LIMIT","DEAD"),
+                         default=(-1,5,4,.5))
     args = cli.parse_args()
     if args.frames and args.diagnose:
         cli.error("choose one output format")
     try:
-        axes = calibrate([r[1:] for r in load(args.neutral)]) if args.neutral else (Axis(), Axis())
+        axes = Axis(*args.x), Axis(*args.y)
+        if args.neutral:
+            axes = recenter([r[1:] for r in load(args.neutral)], axes)
         frames = list(replay(load(args.trace), axes))
     except (OSError, ValueError, csv.Error) as error:
         cli.error(str(error))
