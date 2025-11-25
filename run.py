@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 from traceio import samples
 from replay import replay
+from pointer import Display
 from neutral import recenter
 from mapping import Axis
 from diagnose import inspect_frames, blocked, separation
@@ -33,6 +34,8 @@ if __name__ == "__main__":
     for name in ("x","y"):
         cli.add_argument("--"+name, nargs=4, type=float, metavar=("SIGN","GAIN","LIMIT","DEAD"),
                          default=(-1,5,4,.5))
+    cli.add_argument("--display", nargs=2, type=int, default=(320,180))
+    cli.add_argument("--start", nargs=2, type=int)
     args = cli.parse_args()
     if args.frames and args.diagnose:
         cli.error("choose one output format")
@@ -40,11 +43,13 @@ if __name__ == "__main__":
         axes = Axis(*args.x), Axis(*args.y)
         if args.neutral:
             axes = recenter([r[1:] for r in load(args.neutral)], axes)
-        frames = list(replay(load(args.trace), axes))
+        display = Display(*args.display)
+        start = tuple(args.start) if args.start else (display.width//2, display.height//2)
+        frames = list(replay(load(args.trace), axes, display, start=start))
     except (OSError, ValueError, csv.Error) as error:
         cli.error(str(error))
     result = [f._asdict() for f in frames] if args.frames else summary(frames)
     if args.diagnose:
         result["diagnostics"] = inspect_frames(frames, axes)
-        result["diagnostics"].update(separation(frames), blocked=list(blocked(frames, (160,90), axes)))
+        result["diagnostics"].update(separation(frames), blocked=list(blocked(frames, start, axes)))
     print(json.dumps(result))
