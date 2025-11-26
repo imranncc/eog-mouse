@@ -1,0 +1,58 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'"><title>eog-mouse · Trace viewer</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101a24;color:#f6f5e8;font:16px/1.5 system-ui,sans-serif}main{max-width:1120px;margin:auto;padding:32px 4vw}header,.line,nav{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}header{padding-bottom:18px;border-bottom:1px solid #344656}small,.mono,output,button{font:13px ui-monospace,monospace;letter-spacing:.04em}small{color:#9bb0c2}h1{font-size:clamp(30px,4vw,53px);line-height:1.12;letter-spacing:-.046em;margin:28px 0 8px}p{color:#b2c3d1;margin:6px 0 20px}.green,b{color:#72edc1}.gold{color:#ffbc73}.grid{display:grid;grid-template-columns:1.28fr 1fr;gap:16px}section{background:#162633;border:1px solid #314353;border-radius:16px;padding:20px;min-width:0}svg{display:block;width:100%;margin:14px auto}button{cursor:pointer;border:1px solid #455e71;background:#1f3446;border-radius:9px;padding:11px 14px;color:inherit}button:first-child{background:#72edc1;color:#10251e;border-color:#72edc1;font-weight:bold}input{width:100%;margin:18px 0;accent-color:#72edc1}output{display:block;line-height:2}#note{margin-top:15px;border-left:3px solid #72edc1;padding:8px 16px;color:#dee8eb}.legend{font-size:13px;display:flex;gap:16px;flex-wrap:wrap}.controls{margin-top:14px}button:focus-visible,input:focus-visible{outline:3px solid white}h2{font-size:17px;margin:0}@media(max-width:720px){.grid{grid-template-columns:1fr}section{padding:14px}main{padding:18px 4vw}button{padding:10px}small{font-size:11px}}
+</style>
+<main><header><strong><span class="green">◎</span> &nbsp;eog-mouse</strong><small>TRACE VIEWER &nbsp;/&nbsp; SYNTHETIC DATA</small></header>
+<h1>Where does 0.8 V go?</h1><p>Follow one fictional signal through two motion rules. The dots stay inside this page.</p>
+<div class="grid"><section><div class="line"><h2>Virtual display</h2><small>320 × 180 PX</small></div>
+<svg viewBox="0 0 320 180" role="img" aria-label="Pointer paths in screen pixels, positive Y down"><defs><pattern id="p" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#253947"/></pattern></defs><rect width="320" height="180" rx="6" fill="#0e1922"/><rect width="320" height="180" fill="url(#p)"/><path d="M0 90H320M160 0V180" stroke="#486073" stroke-dasharray="2 3"/>
+<g fill="none" stroke-width="1.7"><polyline id="trailB" stroke="#ffbc73" stroke-dasharray="4 2"/><polyline id="trailA" stroke="#72edc1"/><circle id="old" r="5" stroke="#ffbc73"/><circle id="dot" r="3.5" fill="#72edc1" stroke="#0e1922"/></g></svg>
+<div class="legend"><b>● Scale first</b><span class="gold">○ Truncate first</span></div><output id="positions"></output></section>
+<section><div class="line"><h2>Raw input</h2><small>VOLTS / MS</small></div>
+<svg viewBox="0 0 360 175" role="img" aria-label="Raw X and Y voltage by time. Shaded interval is the dead zone"><rect x="30" y="78" width="320" height="11" fill="#394956"/><path stroke="#486073" d="M30 40H350M30 128H350" stroke-dasharray="3 3"/><g font-size="10" fill="#a9bece"><text y="43">+4</text><text y="87">0</text><text y="131">−4</text><text x="30" y="172">0</text><text x="313" y="172">1500</text></g><g fill="none" stroke-width="2"><path id="ai0" stroke="#72edc1"/><path id="ai1" stroke="#a8b1ff"/><path id="tick" stroke="#fff" stroke-width="1.2"/></g></svg>
+<div class="legend"><b>ai0 / X</b><span style="color:#b5baff">ai1 / Y</span><span>±0.5 V dead zone</span></div>
+<output id="values"></output><div id="note" role="status"></div></section></div>
+<section class="controls"><div class="line"><h2>What changed this step?</h2><output id="delta"></output></div>
+<div class="line"><span class="mono" id="pulse"></span><output id="elapsed"></output></div></section>
+<section class="controls"><div class="line"><h2>Scrub the trace</h2><output id="time"></output></div><input id="frame" type="range" min="0" max="23" value="2" aria-label="Sample">
+<nav><button id="play">Play</button><button data-i="2">0.8 V</button><button data-i="10">Return</button><button data-i="12">Clipping</button><button data-i="23">Gap</button><button data-i="0">Reset</button></nav></section><p><small>S or Space starts. E or Esc stops. Playback slows time by 5×. Dashed limits show ±4 V. A candidate marks a return in X and never triggers a click.</small></p></main>
+<script>
+const rows=[{"ms":0,"elapsed":0,"raw":[0.0,0.0],"volts":[0,0],"point":[160,90],"legacy":[160,90],"event":false},{"ms":50,"elapsed":50,"raw":[0.5,-0.5],"volts":[0,0],"point":[160,90],"legacy":[160,90],"event":false},{"ms":100,"elapsed":50,"raw":[0.8,-0.8],"volts":[0.8,-0.8],"point":[156,94],"legacy":[160,90],"event":false},{"ms":150,"elapsed":50,"raw":[0.0,0.0],"volts":[0,0],"point":[156,94],"legacy":[160,90],"event":true},{"ms":200,"elapsed":50,"raw":[1.6,0.0],"volts":[1.6,0],"point":[148,94],"legacy":[155,90],"event":false},{"ms":250,"elapsed":50,"raw":[0.0,0.0],"volts":[0,0],"point":[148,94],"legacy":[155,90],"event":false},{"ms":300,"elapsed":50,"raw":[0.0,0.0],"volts":[0,0],"point":[148,94],"legacy":[155,90],"event":false},{"ms":350,"elapsed":50,"raw":[-1.5,1.2],"volts":[-1.5,1.2],"point":[155,88],"legacy":[160,85],"event":false},{"ms":400,"elapsed":50,"raw":[-2.4,1.2],"volts":[-2.4,1.2],"point":[167,82],"legacy":[170,80],"event":false},{"ms":450,"elapsed":50,"raw":[-2.4,0.0],"volts":[-2.4,0],"point":[179,82],"legacy":[180,80],"event":false},{"ms":500,"elapsed":50,"raw":[0.0,0.0],"volts":[0,0],"point":[179,82],"legacy":[180,80],"event":true},{"ms":550,"elapsed":50,"raw":[0.0,0.0],"volts":[0,0],"point":[179,82],"legacy":[180,80],"event":false},{"ms":600,"elapsed":50,"raw":[-7.0,2.3],"volts":[-4,2.3],"point":[199,71],"legacy":[200,70],"event":false},{"ms":650,"elapsed":50,"raw":[-6.0,2.3],"volts":[-4,2.3],"point":[219,60],"legacy":[220,60],"event":false},{"ms":700,"elapsed":50,"raw":[-3.6,1.5],"volts":[-3.6,1.5],"point":[237,53],"legacy":[235,55],"event":false},{"ms":750,"elapsed":50,"raw":[0.0,0.0],"volts":[0,0],"point":[237,53],"legacy":[235,55],"event":false},{"ms":800,"elapsed":50,"raw":[0.0,0.0],"volts":[0,0],"point":[237,53],"legacy":[235,55],"event":false},{"ms":850,"elapsed":50,"raw":[1.8,-3.8],"volts":[1.8,-3.8],"point":[228,72],"legacy":[230,70],"event":false},{"ms":900,"elapsed":50,"raw":[1.8,-3.8],"volts":[1.8,-3.8],"point":[219,91],"legacy":[225,85],"event":false},{"ms":950,"elapsed":50,"raw":[1.8,-3.8],"volts":[1.8,-3.8],"point":[210,110],"legacy":[220,100],"event":false},{"ms":1000,"elapsed":50,"raw":[0.0,0.0],"volts":[0,0],"point":[210,110],"legacy":[220,100],"event":true},{"ms":1050,"elapsed":50,"raw":[0.0,0.5],"volts":[0,0],"point":[210,110],"legacy":[220,100],"event":false},{"ms":1100,"elapsed":50,"raw":[1.25,0.0],"volts":[1.25,0],"point":[204,110],"legacy":[215,100],"event":false},{"ms":1500,"elapsed":400,"raw":[0.0,0.0],"volts":[0,0],"point":[204,110],"legacy":[215,100],"event":false}], $=id=>document.getElementById(id), range=$('frame'), play=$('play');
+const tx=r=>30+320*r.ms/1500;
+for(let j=0;j<2;j++) $('ai'+j).setAttribute('d',rows.map((r,i)=>(i&&r.elapsed<=250?'L':'M')+tx(r)+' '+(84-11*r.raw[j])).join(' '));
+function show(i){
+ const r=rows[i];range.value=i;
+ for(const [k,line,spot] of [['point','trailA','dot'],['legacy','trailB','old']]){
+  $(line).setAttribute('points',rows.slice(0,i+1).map(a=>a[k].join(',')).join(' '));
+  $(spot).setAttribute('cx',r[k][0]);$(spot).setAttribute('cy',r[k][1]);
+ }
+ $('tick').setAttribute('d','M'+tx(r)+' 4v155');
+ $('positions').textContent='● '+r.point.join(', ')+' px   /   ○ '+r.legacy.join(', ')+' px';
+ $('values').textContent='Raw '+r.raw.join(' / ')+' V · Used '+r.volts.join(' / ')+' V';
+ const before=rows[Math.max(0,i-1)];
+ const delta=k=>r[k].map((n,j)=>n-before[k][j]).join(', ');
+ $('delta').textContent='● '+delta('point')+' px   /   ○ '+delta('legacy')+' px';
+ $('elapsed').textContent='Interval '+r.elapsed+' ms';
+ $('pulse').textContent='Candidates so far   '+rows.slice(0,i+1).filter(a=>a.event).length;
+ $('time').textContent=(i+1)+' / '+rows.length+'   ·   '+r.ms+' ms';
+ $('note').textContent=r.elapsed>250?'400 ms gap. The event window resets.':r.event?'Return candidate. No click.':i===2?'Scaling first moves 4 px left and 4 px down. Truncating first loses both changes.':r.raw.some(x=>Math.abs(x)>4)?'Input clipped to the 4 V limit.':i===5?'The return falls inside the 300 ms cooldown.':r.volts.every(v=>v===0)?'Both channels are quiet. Hold position.':'One step per sample. Screen Y increases downward.';
+}
+let timer;
+function pause(){clearTimeout(timer);timer=null;play.textContent='Play'}
+function advance(){let i=+range.value;if(i===rows.length-1){pause();return} timer=setTimeout(()=>{show(i+1);advance()},5*rows[i+1].elapsed)}
+play.onclick=()=>{if(timer){pause();return}if(+range.value===rows.length-1)show(0);play.textContent='Pause';advance()};
+range.oninput=()=>{pause();show(+range.value)};
+document.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{pause();show(+b.dataset.i)});
+
+document.addEventListener('keydown',event=>{
+ const key=event.key.toLowerCase();
+ if(event.ctrlKey||event.metaKey||event.altKey||event.repeat)return;
+ if(key==='escape'||key==='e'){event.preventDefault();pause();return}
+ if(key===' '&&event.target.tagName==='BUTTON')return;
+ if(key===' '||key==='s'){event.preventDefault();if(!timer)play.click()}
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+window.addEventListener('pagehide',pause);
+show(2);
+</script></html>
+
