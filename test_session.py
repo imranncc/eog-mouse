@@ -32,3 +32,11 @@ class Cases(unittest.TestCase):
         for d in devs:
             d.read.assert_called_once()
             d.close.assert_called_once()
+
+    def test_fixture_path(self):
+        from exercise import exercise,load
+        from replay import replay
+        rows = load("examples/loop.csv")
+        frames,count,d=exercise(rows)
+        self.assertEqual(frames,list(replay(rows)))
+        self.assertEqual((count,d.reads,d.closed),(24,24,True))
