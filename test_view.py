@@ -48,3 +48,8 @@ class Cases(unittest.TestCase):
         with patch.object(Path, "read_text", return_value=text.replace("0.8,-0.8", "0.9,-0.8")):
             with self.assertRaisesRegex(ValueError,"synthetic"):
                 render()
+
+    def test_bundled_view(self):
+            from pathlib import Path
+            from render import render
+            self.assertEqual(Path("examples/replay.html").read_text(encoding="utf8"), render())
