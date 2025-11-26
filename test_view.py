@@ -39,3 +39,12 @@ class Cases(unittest.TestCase):
         frames=list(replay(load("examples/loop.csv")))
         self.assertEqual([sum(x.event for x in frames[:i]) for i in (24,11,3)], [3,2,0])
         self.assertIn('id="delta"',render())
+
+    def test_substitution(self):
+        from render import render
+        from unittest.mock import patch
+        from pathlib import Path
+        text = Path("examples/loop.csv").read_text()
+        with patch.object(Path, "read_text", return_value=text.replace("0.8,-0.8", "0.9,-0.8")):
+            with self.assertRaisesRegex(ValueError,"synthetic"):
+                render()
