@@ -53,3 +53,15 @@ class Cases(unittest.TestCase):
             from pathlib import Path
             from render import render
             self.assertEqual(Path("examples/replay.html").read_text(encoding="utf8"), render())
+
+    def test_readme(self):
+        from pathlib import Path
+        import re
+        from run import load, summary, replay
+        text = Path("README.md").read_text(encoding="utf8")
+        for link in re.findall(r"\]\(([^)]+)\)", text):
+            self.assertTrue(Path(link).is_file(), link)
+        result = summary(list(replay(load("examples/loop.csv"))))
+        self.assertEqual(result["final"], (204,110))
+        self.assertEqual(result["legacy"], (215,100))
+        self.assertIn(str(result["final"]), text)
