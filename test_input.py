@@ -88,3 +88,15 @@ class Cases(unittest.TestCase):
         self.assertEqual(list(it), [])
         d.read.assert_called_once()
         d.close.assert_called_once_with()
+
+    def test_runtime_imports(self):
+            import ast, pathlib
+            allowed = {"argparse","csv","io","json","dataclasses","math","pathlib","typing","collections","statistics","contextlib","hashlib"}
+            paths = [p for p in pathlib.Path(".").glob("*.py") if not p.name.startswith("test_")]
+            allowed.update(p.stem for p in paths)
+            for path in paths:
+                for n in ast.walk(ast.parse(path.read_text(encoding="utf8"))):
+                    if isinstance(n, ast.Import):
+                        self.assertTrue(all(a.name in allowed for a in n.names), path)
+                    elif isinstance(n, ast.ImportFrom):
+                        self.assertIn(n.module, allowed)
