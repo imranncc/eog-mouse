@@ -40,10 +40,10 @@ Inside the local page press S or Space to play, then E or Esc to stop. Buttons k
 
 Run python3 -B compare.py to see why a single synthetic peak can produce two return flags at 100 and 401 ms. Consuming the peak leaves one flag at 100 ms. The rolling comparison models the detection rule with a working clock. It does not assert that the source script ran uninterrupted.
 
-Run python3 -B panels.py > panels.svg in a scratch copy. Open the SVG to compare two independently timed voltage series. Only the horizontal trace is reversed for this plot. The cursor model instead inverts both axes. These panels use separate time origins and cannot establish synchrony.
+Run python3 -B panels.py > panels.svg in a scratch copy. Open the SVG to compare two independently timed voltage series. Only the horizontal trace is reversed for this plot. The cursor model instead inverts both axes. These panels use separate time origins and cannot establish synchrony. [Check the timing and polarity example](docs/decisions/05-panels.md).
 
 ## Scope
 
-I developed eog-mouse, an eye-movement cursor-control project at McMaster University. This edition recreates the channel mapping, pointer controls and blink experiment with synthetic inputs. All example readings are invented. A horizontal return is a candidate event and can also reflect ordinary movement. This project neither classifies real blinks nor controls a system pointer. No clinical performance, live device compatibility or accessibility outcome has been established.
+I developed eog-mouse to explore how eye movements could steer a pointer. This edition recreates the channel mapping, pointer controls and blink experiment with synthetic inputs. All example readings are invented. A horizontal return is a candidate event and can also reflect ordinary movement. This project neither classifies real blinks nor controls a system pointer. No clinical performance, live device compatibility or accessibility outcome has been established.
 
 [Contributing and attribution](CONTRIBUTING.md) · [Privacy](SECURITY.md)

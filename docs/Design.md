@@ -21,3 +21,5 @@ The caller owns CSV streams. The acquisition context closes its injected device 
 - [Resource lifetime](decisions/04-close.md)
 
 The source exercise drew conditioned voltages and a separate screen path. This edition exposes the raw traces, conditioned values and pixel positions together. The additional independently timed panels use invented data and are a separate plotting exercise.
+
+- [Independent panel clocks and polarity](decisions/05-panels.md)
